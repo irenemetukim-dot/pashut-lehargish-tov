@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>מעקב הצטרפות | פשוט להרגיש טוב</title>
+<link rel="icon" href="../images/logo.png">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.st{max-width:900px;margin:0 auto;padding:clamp(24px,5vw,48px) var(--pad)}
+.st h1{font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin:10px 0 8px}
+.st p{color:var(--ink-2)}
+.warn{background:#FFF1EA;border:2px solid #B5532F;color:#5a2a17;border-radius:14px;padding:12px 14px;margin:16px 0;font-weight:600}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.tile b{display:block;font-size:2.2rem;font-weight:800;color:var(--ink)}
+.tile span{color:var(--gold-ink);font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-top:12px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;font-size:1rem}
+th{background:var(--blush)}
+td.n{font-weight:800;text-align:center}th.n{text-align:center}
+.row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.row input{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.row button{padding:10px 18px;border-radius:10px;border:0;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.small{font-size:.92rem}
+</style>
+</head>
+<body>
+<main class="st">
+  <p class="kicker">פנימי · לאירן בלבד</p>
+  <h1>מעקב <span class="gold">הצטרפות</span></h1>
+  <p>מספרים מצטברים מאז שהמונה הופעל (22.12.2026). מתעדכן בכל פתיחה של הדף.</p>
+  <div class="warn">לחיצה על "להצטרפות" <u>אינה</u> הצטרפות בפועל. היא אומרת רק שמישהי לחצה ועברה לוואטסאפ. ההצטרפות בפועל נראית רק במספר החברות בקבוצה.</div>
+  <div class="tot">
+    <div class="tile"><b id="v-all">…</b><span>כניסות לדף הנחיתה</span></div>
+    <div class="tile"><b id="j-all">…</b><span>לחיצות על "להצטרפות"</span></div>
+  </div>
+  <h2 style="font-size:1.4rem;font-weight:800;margin-top:26px">לפי מקור</h2>
+  <p class="small">מוצגים רק מקורות שהתאריך שלהם כבר הגיע. "כניסה ישירה" = מי שנכנסה בלי קוד מקור (למשל מקישור שהועבר בוואטסאפ).</p>
+  <table><thead><tr><th>מקור</th><th class="n">כניסות לדף</th><th class="n">לחיצות על הכפתור</th></tr></thead><tbody id="rows"><tr><td colspan="3">טוען…</td></tr></tbody></table>
+  <div class="row"><input id="q" placeholder="בדיקת מקור אחר, למשל ig-story-1401" dir="ltr"><button id="go">בדיקה</button></div>
+  <p class="small" id="one"></p>
+  <p class="small" style="margin-top:22px">איך משתמשים: כל סטורי עם מדבקת קישור מקבל קוד מקור (?src=ig-story-DDMM). את מספר הלחיצות על המדבקה עצמה רואים בנתונים של הסטורי באינסטגרם, ואת ההצטרפות בפועל רואים במספר החברות בקבוצה.</p>
+</main>
+<script src="sources.js"></script>
+<script>
+(function(){
+  var NS='plt-pashut-7k3q',G='https://abacus.jasoncameron.dev/get/'+NS+'/';
+  function get(k){return fetch(G+k,{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return '?'})}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  get('v-all').then(function(v){document.getElementById('v-all').textContent=v});
+  get('j-all').then(function(v){document.getElementById('j-all').textContent=v});
+  var today=new Date().toISOString().slice(0,10);
+  var list=(window.PLT_SOURCES||[]).filter(function(s){return s.date<=today});
+  Promise.all(list.map(function(s){return Promise.all([get('v-'+s.src),get('j-'+s.src)]).then(function(a){return {s:s,v:a[0],j:a[1]}})})).then(function(rows){
+    document.getElementById('rows').innerHTML=rows.map(function(r){return '<tr><td>'+esc(r.s.label)+'<br><span class="small" dir="ltr">'+esc(r.s.src)+'</span></td><td class="n">'+r.v+'</td><td class="n">'+r.j+'</td></tr>'}).join('')||'<tr><td colspan="3">אין עדיין מקורות</td></tr>';
+  });
+  document.getElementById('go').onclick=function(){var k=document.getElementById('q').value.toLowerCase().replace(/[^a-z0-9-]/g,'');if(!k)return;
+    Promise.all([get('v-'+k),get('j-'+k)]).then(function(a){document.getElementById('one').textContent=k+': '+a[0]+' כניסות לדף, '+a[1]+' לחיצות על הכפתור'})};
+})();
+</script>
+</body>
+</html>
